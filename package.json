@@ -1,0 +1,19 @@
+{
+  "name": "sumocode",
+  "module": "index.ts",
+  "type": "module",
+  "private": true,
+  "devDependencies": {
+    "@types/bun": "latest",
+    "@types/node": "^26.2.0",
+    "@types/readline-sync": "^1.4.8"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  },
+  "dependencies": {
+    "openai": "^7.4.0",
+    "readline-sync": "^1.4.10",
+    "zod": "^4.4.3"
+  }
+}
