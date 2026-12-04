@@ -60,7 +60,7 @@ async function requestApproval(req: { name: string; args: unknown }): Promise<Ap
 	return a === "a" ? "always" : a === "y" ? "allow" : "deny";
 }
 
-console.log(dim("sumocode: type a message, /exit to quit, Ctrl+C to interrupt"));
+console.log(dim("glyph: type a message, /exit to quit, Ctrl+C to interrupt"));
 
 while (true) {
 	const text = (await rl.question("\n> ")).trim();

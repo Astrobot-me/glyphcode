@@ -2,6 +2,7 @@
 
 import { Box, Text } from "ink";
 import TextInput from "ink-text-input";
+import { theme } from "../theme";
 
 type PromptInputProps = {
 	value: string;
@@ -12,11 +13,12 @@ type PromptInputProps = {
 };
 
 export function PromptInput({ value, onChange, onSubmit, isActive }: PromptInputProps) {
-	const borderColor = isActive ? "gray" : "blackBright";
+	const borderColor = isActive ? theme.leaf : theme.leafDark;
 
 	return (
-		<Box borderStyle="round" borderColor={borderColor} paddingX={1} marginTop={1}>
-			<Text color={isActive ? "white" : "gray"}>{"> "}</Text>
+		// flexShrink={0}: keep the full box even when the screen is full
+		<Box flexShrink={0} borderStyle="round" borderColor={borderColor} paddingX={1}>
+			<Text color={isActive ? theme.leaf : theme.dim}>{"> "}</Text>
 			<TextInput
 				value={value}
 				onChange={onChange}

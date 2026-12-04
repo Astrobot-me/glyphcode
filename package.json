@@ -1,5 +1,6 @@
 {
-  "name": "sumocode",
+  "name": "glyph",
+  "version": "0.1.0",
   "module": "index.tsx",
   "type": "module",
   "private": true,

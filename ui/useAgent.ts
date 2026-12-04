@@ -21,7 +21,7 @@ const STREAM_FLUSH_MS = 40;
 const WELCOME: HistoryItem = {
 	kind: "info",
 	id: "welcome",
-	text: "sumocode · esc to interrupt · /exit to quit",
+	text: "Tips: esc to interrupt · /exit to quit",
 };
 
 export function useAgent() {

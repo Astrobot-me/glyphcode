@@ -93,10 +93,20 @@ ui/
 - Core fix found while testing: the OpenAI SDK ends the stream quietly on abort, so `runAgent` checks `signal.aborted` after each stream (keeps partial text, yields `turn_done: aborted`).
 - Removed `readline-sync`; added `@types/react`.
 
+## Look & layout (DONE)
+- App renamed to **glyph** (`package.json` name + `version: 0.1.0`, shown in the header).
+- `ui/theme.ts`: every color in one place (leafLight / leaf / leafDark greens, dim, danger, warning).
+- `ui/components/Logo.tsx`: pixel-art three-leaf clover (16×12 pixels) from a `PIXELS` string grid ("o" dark outline/stem, "#" leaf, "w" white shine, "." empty). Drawn with half-blocks (`▀`: text color = top pixel, background = bottom pixel) so it is 16 columns × 6 lines.
+- `ui/components/Header.tsx`: logo + "glyph vX", model name, cwd.
+- Full-height layout: `render(..., { alternateScreen: true })`; root `Box height={rows}` from `useWindowSize()`; main bordered box (header + transcript) grows, input box pinned at the bottom.
+- `<Static>` removed: transcript is a `flexGrow` box with `justifyContent="flex-end"` + `overflow="hidden"`; every row has `flexShrink={0}` so old rows are clipped at the top instead of squeezed. Only the last 50 rows are drawn.
+- Trade-off: no terminal scrollback. Add PageUp/PageDown scrolling later (Phase 5).
+
 ## Phase 5: Polish (whenever you want)
 - Markdown in assistant messages: `marked` + `marked-terminal` (render to an ANSI string inside `<Text>`).
 - `StatusBar`: model name, token usage (`stream_options: { include_usage: true }`), cwd.
 - Slash commands in `PromptInput`: `/clear` (context reset plus `console.clear`), `/model`, `/help`. Parse them before calling `send`.
+- PageUp/PageDown to scroll the transcript (needed since there is no scrollback in the full-screen layout).
 - Input history with ↑/↓, and multiline input (eventually a custom input instead of ink-text-input).
 - A welcome banner as the first `<Static>` item.
 

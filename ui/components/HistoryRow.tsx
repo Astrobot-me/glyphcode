@@ -3,6 +3,7 @@
 import { Box, Text } from "ink";
 import { formatArgs, shortenOutput } from "../format";
 import type { HistoryItem, ToolItem } from "../types";
+import { theme } from "../theme";
 
 type HistoryRowProps = {
 	item: HistoryItem;
@@ -26,8 +27,8 @@ export function HistoryRow({ item }: HistoryRowProps) {
 function UserMessage({ text }: { text: string }) {
 	return (
 		<Box marginTop={1}>
-			<Text color="gray">{"> "}</Text>
-			<Text color="gray">{text}</Text>
+			<Text color={theme.leaf}>{"> "}</Text>
+			<Text color={theme.dim}>{text}</Text>
 		</Box>
 	);
 }
@@ -48,7 +49,7 @@ export function AssistantMessage({ text }: { text: string }) {
 }
 
 function ToolRow({ item }: { item: ToolItem }) {
-	const bulletColor = item.ok ? "green" : "red";
+	const bulletColor = item.ok ? theme.leaf : theme.danger;
 
 	// Denied or unknown tools never started, so they have no args.
 	let label = item.name;
@@ -69,7 +70,7 @@ function ToolRow({ item }: { item: ToolItem }) {
 					<Text dimColor>⎿</Text>
 				</Box>
 				<Box flexGrow={1}>
-					<Text dimColor={item.ok} color={item.ok ? undefined : "red"}>
+					<Text dimColor={item.ok} color={item.ok ? undefined : theme.danger}>
 						{shortenOutput(item.output)}
 					</Text>
 				</Box>
@@ -81,7 +82,7 @@ function ToolRow({ item }: { item: ToolItem }) {
 function ErrorRow({ message }: { message: string }) {
 	return (
 		<Box marginTop={1}>
-			<Text color="red">Error: {message}</Text>
+			<Text color={theme.danger}>Error: {message}</Text>
 		</Box>
 	);
 }

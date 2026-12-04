@@ -3,6 +3,7 @@
 import { Box, Text, useInput } from "ink";
 import type { ApprovalDecision, ApprovalRequest } from "../../core/events";
 import { formatArgs } from "../format";
+import { theme } from "../theme";
 
 type PermissionPromptProps = {
 	request: ApprovalRequest;
@@ -22,8 +23,8 @@ export function PermissionPrompt({ request, onAnswer }: PermissionPromptProps) {
 	});
 
 	return (
-		<Box flexDirection="column" borderStyle="round" borderColor="yellow" paddingX={1} marginTop={1}>
-			<Text bold color="yellow">
+		<Box flexDirection="column" borderStyle="round" borderColor={theme.warning} paddingX={1} marginTop={1}>
+			<Text bold color={theme.warning}>
 				Allow this tool to run?
 			</Text>
 			<Text>
@@ -31,7 +32,7 @@ export function PermissionPrompt({ request, onAnswer }: PermissionPromptProps) {
 			</Text>
 			<Box marginTop={1}>
 				<Text>
-					<Text color="green">(y)</Text> yes   <Text color="cyan">(a)</Text> always   <Text color="red">(n)</Text> no
+					<Text color={theme.leaf}>(y)</Text> yes   <Text color="cyan">(a)</Text> always   <Text color={theme.danger}>(n)</Text> no
 				</Text>
 			</Box>
 		</Box>
