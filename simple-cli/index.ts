@@ -1,8 +1,8 @@
 // Temporary plain-terminal front end for the agent core. Ink replaces this in Phase 2.
 import * as readline from "node:readline/promises";
 import { stdin, stdout } from "node:process";
-import { runAgent } from "./core/agent";
-import type { AgentEvent, ApprovalDecision } from "./core/events";
+import { runAgent } from "../core/agent";
+import type { AgentEvent, ApprovalDecision } from "../core/events";
 
 const rl = readline.createInterface({ input: stdin, output: stdout });
 
