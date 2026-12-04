@@ -1,8 +1,7 @@
 import readlineSync from "readline-sync";
 import client from "./provider";
 import { context } from "./provider/context";
-import tools_list from "./tools";
-import { getActualTool } from "./tools/util";
+import { registry, toolDefinitions } from "./tools";
 import model_string from "./provider/model_selector";
 
 export async function run_loop() {
@@ -16,7 +15,7 @@ export async function run_loop() {
 			model: model_string,
 			messages: context.getContext(),
 			temperature: 0.5,
-			tools: tools_list,
+			tools: toolDefinitions,
 			tool_choice: "auto",
 		},
 		{
@@ -34,18 +33,18 @@ export async function run_loop() {
 		for (const call of msg.tool_calls) {
 			if (call.type !== "function") continue;
 
-			// switch-based lookup: name -> the actual fn (or undefined if unknown)
-			const tool_fn = getActualTool(call.function.name);
+			// registry lookup: name -> Tool (or undefined if unknown)
+			const tool = registry[call.function.name];
 			let content: string;
 
-			if (!tool_fn) {
+			if (!tool) {
 				content = JSON.stringify({
 					error: `Unknown tool: ${call.function.name}`,
 				});
 			} else {
 				try {
 					const args = JSON.parse(call.function.arguments);
-					content = JSON.stringify(await tool_fn(args.city));
+					content = JSON.stringify(await tool.run(args));
 				} catch (err) {
 					// Hand the failure back to the model instead of crashing the loop.
 					content = JSON.stringify({ error: String(err) });
@@ -68,7 +67,7 @@ export async function run_loop() {
 			model: model_string,
 			messages: context.getContext(),
 			temperature: 0.5,
-			tools: tools_list,
+			tools: toolDefinitions,
 			tool_choice: "auto",
 		},
 		{

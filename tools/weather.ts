@@ -1,20 +1,4 @@
-import OpenAI from "openai";
-import { z } from "zod";
-
-export const weather_tool: OpenAI.ChatCompletionFunctionTool = {
-	type: "function",
-	function: {
-		name: "get_weather",
-		description: "Get current weather for a city",
-		parameters: {
-			type: "object",
-			properties: { city: { type: "string" } },
-			required: ["city"],
-			additionalProperties: false,
-		},
-		strict: true, // optional, forces schema-valid args
-	},
-};
+import type { Tool } from "./types";
 
 type getWeatherToolResponseType = {
 	name: string;
@@ -48,6 +32,19 @@ export const getWeather = async (city: string) => {
 		humidity: data.main.humidity,
 		windSpeed: data.wind.speed,
 	};
+};
+
+export const weatherTool: Tool = {
+	name: "get_weather",
+	description: "Get current weather for a city",
+	parameters: {
+		type: "object",
+		properties: { city: { type: "string" } },
+		required: ["city"],
+		additionalProperties: false,
+	},
+	needsPermission: false,
+	run: (args) => getWeather(args.city),
 };
 
 // const getWeatherTool = tool({

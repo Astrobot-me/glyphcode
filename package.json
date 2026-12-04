@@ -12,7 +12,11 @@
     "typescript": "^5"
   },
   "dependencies": {
+    "ink": "^8.0.0",
+    "ink-spinner": "^5.0.0",
+    "ink-text-input": "^6.0.0",
     "openai": "^7.4.0",
+    "react": "^19.3.1",
     "readline-sync": "^1.4.10",
     "zod": "^4.4.3"
   }

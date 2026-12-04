@@ -1,9 +1,11 @@
-import type { OpenAI } from "openai";
-import { weather_tool } from "./weather";
+import { weatherTool } from "./weather";
+import { toOpenAI, type Tool } from "./types";
 
-const tools_list: OpenAI.ChatCompletionFunctionTool[] = [
-    weather_tool ,
+const tools: Tool[] = [weatherTool];
 
-]
+export const registry: Record<string, Tool> = Object.fromEntries(
+	tools.map((t) => [t.name, t]),
+);
 
-export default tools_list
+// Pass this to chat.completions.create({ tools })
+export const toolDefinitions = tools.map(toOpenAI);
