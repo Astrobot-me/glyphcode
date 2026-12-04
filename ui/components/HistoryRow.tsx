@@ -4,6 +4,7 @@ import { Box, Text } from "ink";
 import { formatArgs, shortenOutput } from "../format";
 import type { HistoryItem, ToolItem } from "../types";
 import { theme } from "../theme";
+import { Markdown } from "./Markdown";
 
 type HistoryRowProps = {
 	item: HistoryItem;
@@ -42,7 +43,7 @@ export function AssistantMessage({ text }: { text: string }) {
 			</Box>
 			<Box flexGrow={1}>
 				{/* trim: models often start or end with blank lines */}
-				<Text>{text.trim()}</Text>
+				<Markdown text={text.trim()} />
 			</Box>
 		</Box>
 	);
