@@ -34,6 +34,17 @@ export async function* runAgent(
 		for (let step = 0; step < MAX_STEPS; step++) {
 			const { text, toolCalls } = yield* streamReply(signal);
 
+			// On abort, the SDK ends the stream quietly instead of throwing.
+			// Keep the text written so far (but not half-received tool calls) and stop.
+			if (signal.aborted) {
+				if (text !== "") {
+					context.addToContext({ role: "assistant", content: text });
+					yield { type: "assistant_done", text };
+				}
+				yield { type: "turn_done", reason: "aborted" };
+				return;
+			}
+
 			context.addToContext(assistantMessage(text, toolCalls));
 			yield { type: "assistant_done", text };
 

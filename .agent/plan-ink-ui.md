@@ -83,22 +83,15 @@ ui/
    - Wrap everything in try/catch. An `AbortError` should end the turn cleanly, not crash.
    This replaces the copy-pasted two-call block in `agent.ts` with a real loop.
 
-## Phase 2: Minimal Ink shell
-- `index.tsx`: `render(<App />)`. Update `package.json` to `"module": "index.tsx"` and add the script `"dev": "bun run index.tsx"`. Remove `readline-sync` and `@types/readline-sync`.
-- `useAgent()` hook state: `history: Item[]` (finished), `streaming: string`, `activeTools`, `status: "idle"|"running"|"awaiting_approval"`, `pendingApproval`.
-  `send(text)` creates an `AbortController`, then runs `for await (const ev of runAgent(...))` and updates state with a `switch(ev.type)`. When an item finishes (`assistant_done`, `tool_result`), it moves into `history`.
-- `App.tsx`: `<Static items={history}>{item => <HistoryItem/>}</Static>`, then the live region, then `<PromptInput onSubmit={send} disabled={status!=="idle"} />`.
-- Milestone: type a question and see the weather tool run and the answer appear, in a loop, with no restart.
-
-## Phase 3: Streaming and tool display
-- `AssistantMessage`: a `●` bullet and the text. While streaming, render from `streaming` state. Batch fast deltas (for example a flush every 30–50 ms via ref and `setInterval`) so the terminal doesn't flicker.
-- `ToolCall`: `● get_weather(Bengaluru)` with a spinner while running, then `⎿ result` below it, dimmed and cut to about 3 lines.
-- `Spinner` row: `<Spinner type="dots"/> Thinking… (esc to interrupt)` plus a seconds counter.
-
-## Phase 4: Control (interrupt and approvals)
-- `useInput((input, key) => { if (key.escape) abortRef.current?.abort() })`. Pass `signal` into the OpenAI call and into `tool.run`.
-- `PermissionPrompt`: when `requestApproval` is called, the hook saves `{call, resolve}` in state and renders "Allow get_weather? (y)es / (n)o / (a)lways". Pressing a key resolves the promise and the generator continues. A deny becomes a tool message: `{error:"User denied"}`. Weather won't need this, but bash and file-write tools will.
-- Ctrl+C: `useApp().exit()`.
+## Phases 2–4: Ink UI (DONE, built together)
+- `index.tsx` → `render(<App />, { exitOnCtrlC: false })`. Scripts: `bun run dev` (Ink), `bun run cli` (plain `simple-cli/index.ts`).
+- `ui/types.ts`: `HistoryItem` (user | assistant | tool | error | info) and `RunningTool`.
+- `ui/format.ts`: `formatArgs()` (`city: "Bengaluru"`), `shortenOutput()` (3 lines / 300 chars).
+- `ui/useAgent.ts`: runs `runAgent`, one `switch` over events → state (`history`, `streamingText`, `runningTool`, `status`, `pendingApproval`). Text deltas are buffered in a ref and copied to the screen every 40 ms. Actions: `send`, `interrupt` (answers a pending approval with "deny", then aborts), `answerApproval`.
+- `ui/App.tsx`: `<Static>` history → streaming text → `LiveTool` → `Thinking` → `PermissionPrompt` → `PromptInput`. Esc interrupts; Ctrl+C interrupts or quits; `/exit` quits.
+- `ui/components/`: `HistoryRow` (+ `AssistantMessage`), `LiveTool`, `Thinking`, `PromptInput`, `PermissionPrompt`.
+- Core fix found while testing: the OpenAI SDK ends the stream quietly on abort, so `runAgent` checks `signal.aborted` after each stream (keeps partial text, yields `turn_done: aborted`).
+- Removed `readline-sync`; added `@types/react`.
 
 ## Phase 5: Polish (whenever you want)
 - Markdown in assistant messages: `marked` + `marked-terminal` (render to an ANSI string inside `<Text>`).
