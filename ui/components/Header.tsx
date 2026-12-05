@@ -3,7 +3,7 @@
 
 import { Box, Text } from "ink";
 import packageJson from "../../package.json";
-import model_string from "../../provider/model_selector";
+import { getModelSync } from "../../provider/model_selector";
 import { theme } from "../theme";
 import { Logo } from "./Logo";
 
@@ -29,7 +29,7 @@ export function Header() {
 					</Text>
 					<Text color={theme.dim}> v{packageJson.version}</Text>
 				</Text>
-				<Text color={theme.dim}>{model_string}</Text>
+				<Text color={theme.dim}>{getModelSync()}</Text>
 				<Text color={theme.dim}>{process.cwd()}</Text>
 			</Box>
 		</Box>

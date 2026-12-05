@@ -1,7 +1,7 @@
 import type { OpenAI } from "openai";
-import client from "../provider";
+import { getClient } from "../provider";
 import { context } from "../provider/context";
-import model_string from "../provider/model_selector";
+import  { getModel } from "../provider/model_selector";
 import { registry, toolDefinitions } from "../tools";
 import type { AgentEvent, RunOptions } from "./events";
 
@@ -13,6 +13,7 @@ const sessionAllowed = new Set<string>();
 
 /** A tool call collected from stream chunks. */
 type ToolCall = { id: string; name: string; args: string };
+
 
 /**
  * Runs one user turn: streams model replies, runs requested tools, and repeats
@@ -85,6 +86,10 @@ export async function* runAgent(
 async function* streamReply(
 	signal: AbortSignal,
 ): AsyncGenerator<AgentEvent, { text: string; toolCalls: ToolCall[] }> {
+
+
+	const client = await getClient();
+	const model_string = await getModel();
 	const stream = await client.chat.completions.create(
 		{
 			model: model_string,
