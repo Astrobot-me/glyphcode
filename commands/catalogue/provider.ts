@@ -1,15 +1,5 @@
 // Complete provider CATALOG - metadata for ALL supported providers
 export const PROVIDERS = {
-  anthropic: {
-    label: "Anthropic",
-    envVar: "ANTHROPIC_API_KEY",
-    models: [
-      "claude-3-5-sonnet-20241022",
-      "claude-3-5-haiku-20241022",
-      "claude-3-opus-20240229",
-    ],
-    baseURL: "https://api.anthropic.com",
-  },
   openai: {
     label: "OpenAI",
     envVar: "OPENAI_API_KEY",
