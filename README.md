@@ -11,6 +11,32 @@
   Talk to LLMs, run tools, and get work done without leaving your shell.
 </p>
 
+<p align="center">
+  <a href="https://www.npmjs.com/package/glyphcode">
+    <img src="https://img.shields.io/npm/v/glyphcode?label=npm&color=22c55e" alt="npm version">
+  </a>
+  <a href="https://github.com/Astrobot-me/glyphcode">
+    <img src="https://img.shields.io/github/stars/Astrobot-me/glyphcode?style=social" alt="GitHub stars">
+  </a>
+  <a href="https://github.com/Astrobot-me/glyphcode">
+    <img src="https://img.shields.io/github/license/Astrobot-me/glyphcode?color=22c55e" alt="License">
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://www.npmjs.com/package/glyphcode">
+    <strong>📦 npm package</strong>
+  </a>
+  &nbsp;|&nbsp;
+  <a href="https://github.com/Astrobot-me/glyphcode">
+    <strong>⭐ Star this repo</strong>
+  </a>
+  &nbsp;|&nbsp;
+  <a href="https://github.com/Astrobot-me/glyphcode/issues">
+    <strong>🐛 Report Issues</strong>
+  </a>
+</p>
+
 ## Features
 
 - **Multiple providers** — Anthropic, OpenAI, Google Gemini, OpenRouter
