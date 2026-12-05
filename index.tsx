@@ -1,3 +1,6 @@
+#!/usr/bin/env node
+
+
 // Entry point: starts the Ink app.
 //
 // alternateScreen: runs full-screen (like vim) and gives the terminal back

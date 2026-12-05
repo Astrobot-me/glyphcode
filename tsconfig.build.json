@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "noEmit": false,
+    "outDir": "dist",
+    "rootDir": ".",
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true
+  },
+  "include": ["*.ts", "*.tsx", "core/**/*", "provider/**/*", "tools/**/*", "ui/**/*"],
+  "exclude": ["node_modules", "dist", "simple-cli", "*.test.ts", "*.test.tsx"]
+}
