@@ -7,7 +7,8 @@
     "glyph": "dist/index.js"
   },
   "files": [
-    "dist"
+    "dist",
+    "LICENSE"
   ],
   "scripts": {
     "dev": "bun run index.tsx",
@@ -15,6 +16,7 @@
     "build": "bun build index.tsx --outdir dist --target node",
     "prepare": "npm run build"
   },
+  "license": "MIT",
   "devDependencies": {
     "@types/node": "^26.2.0",
     "@types/react": "^19.3.3",
