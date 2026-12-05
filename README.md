@@ -1,5 +1,7 @@
 <p align="center">
-  <img src="docs/glyphcode-icon.png" alt="glyph icon" width="150" height="150">
+  <img src="https://github.com/user-attachments/assets/f69d5d12-b1e6-43d0-852a-8281b6e64a3b" alt="glyph icon" width="150" height="150">
+  <!-- <img width="1025" height="885" alt="glyphcode-icon" src="" /> -->
+
 </p>
 
 <h1 align="center">glyphcode</h1>
@@ -22,14 +24,15 @@
 ## Screenshots
 
 ### Interactive TUI
-![glyph TUI](docs/snapshots/01.png)
+
+![glyph TUI](https://github.com/user-attachments/assets/440533c0-fdef-4a57-8ee1-cad98e3e361f)
 *The main interface showing conversation history, markdown rendering, and input area.*
 
-![glyph setup](docs/snapshots/02.png)
+![glyph setup](https://github.com/user-attachments/assets/9ee1aecf-4a92-446c-a2e8-2a61cf2512d8)
 *Tool usage*
 
 ### One-shot Chat
-![glyph chat](docs/snapshots/cli-setup.png)
+![glyph chat](https://github.com/user-attachments/assets/2ae868f9-af4e-4aaf-a31a-3b2e0f4e920a)
 *Interactive configuration wizard — select provider, model, and enter API key.*
 
 > **Add your screenshots:** Place PNG files in `docs/snapshots/` and reference them above.
