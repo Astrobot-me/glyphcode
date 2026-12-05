@@ -1,89 +1,307 @@
-# sumocode
+<p align="center">
+  <img src="docs/glyphcode-icon.png" alt="glyph icon" width="150" height="150">
+</p>
 
-A minimal tool-calling LLM agent in TypeScript, running on [Bun](https://bun.com).
+<h1 align="center">glyphcode</h1>
 
-It talks to any OpenAI-compatible chat completions endpoint (currently pointed at
-[OpenRouter](https://openrouter.ai)), lets the model call locally-defined tools, feeds the tool
-results back, and prints the final answer. The one tool wired up today is a live weather lookup
-against OpenWeatherMap.
+<p align="center">
+  <strong>An AI coding agent for the terminal.</strong><br>
+  Talk to LLMs, run tools, and get work done without leaving your shell.
+</p>
 
-## How it works
+## Features
 
-```
-index.ts  ->  run_loop()            agent.ts
-                 |
-                 |-- context        provider/context.ts     system prompt + message history
-                 |-- client         provider/index.ts       OpenAI SDK -> OpenRouter
-                 |-- model_string   provider/model_selector.ts
-                 |-- tools_list     tools/index.ts          schemas sent to the model
-                 `-- getActualTool  tools/util.ts           name -> local implementation
-```
+- **Multiple providers** — Anthropic, OpenAI, Google Gemini, OpenRouter
+- **Interactive TUI** — Full-screen terminal UI built with Ink/React
+- **Tool calling** — Models can run tools (weather, file ops, shell, etc.)
+- **Markdown rendering** — Responses render with syntax highlighting
+- **Scrollable history** — Arrow keys / PgUp / PgDn to browse conversation
+- **One-shot mode** — `glyph chat "question"` for quick queries
+- **Config wizard** — `glyph setup` walks you through provider/model/key
 
-The loop is deliberately simple:
+## Screenshots
 
-1. Push the user message into `context`.
-2. Call the model with `tools_list` and `tool_choice: "auto"`.
-3. If the reply contains `tool_calls`, push the assistant message, then run each tool and push a
-   `role: "tool"` message carrying `tool_call_id` and the JSON result.
-4. Call the model a second time with the enriched context and print the answer.
+### Interactive TUI
+![glyph TUI](docs/snapshots/01.png)
+*The main interface showing conversation history, markdown rendering, and input area.*
 
-Tool failures are caught and handed back to the model as `{ "error": ... }` instead of crashing
-the loop.
+![glyph setup](docs/snapshots/02.png)
+*Tool usage*
 
-## Setup
+### One-shot Chat
+![glyph chat](docs/snapshots/cli-setup.png)
+*Interactive configuration wizard — select provider, model, and enter API key.*
 
-Install dependencies:
+> **Add your screenshots:** Place PNG files in `docs/snapshots/` and reference them above.
+> Recommended size: 800–1200px wide for GitHub README display.
 
-```bash
-bun install
-```
-
-Create a `.env` in the project root:
+## Quick Start
 
 ```bash
-GATEWAY_API_KEY=<your OpenRouter API key>
-OPENWEATHER_API_KEY=<your OpenWeatherMap API key>
+# Install globally
+npm i -g glyph
+
+# Or run locally
+npx glyph setup
 ```
-
-Bun loads `.env` automatically. `.env` is gitignored — keep it that way.
-
-## Run
 
 ```bash
-bun run index.ts
+# First run: configure your provider and API key
+glyph setup
+
+# Start the interactive TUI
+glyph
+
+# Quick one-off question
+glyph chat "explain async/await in JavaScript"
 ```
 
-## Project layout
+## Installation
 
-| Path | Purpose |
-| --- | --- |
-| [index.ts](index.ts) | Entry point; kicks off `run_loop()` |
-| [agent.ts](agent.ts) | The agent loop: request → tool calls → follow-up request |
-| [provider/index.ts](provider/index.ts) | OpenAI client configured for the OpenRouter base URL |
-| [provider/context.ts](provider/context.ts) | `Context` class holding the system prompt and message history |
-| [provider/model_selector.ts](provider/model_selector.ts) | The model id used for every request |
-| [tools/index.ts](tools/index.ts) | Array of tool schemas advertised to the model |
-| [tools/util.ts](tools/util.ts) | Maps a tool name from the model to the real function |
-| [tools/weather.ts](tools/weather.ts) | `get_weather` schema + OpenWeatherMap implementation |
-| [utils/types.ts](utils/types.ts) | Shared types (placeholder) |
+### From npm (recommended)
+```bash
+npm i -g glyph
+# or
+pnpm add -g glyph
+# or
+yarn global add glyph
+```
 
-## Adding a tool
+### From source
+```bash
+git clone https://github.com/yourusername/glyph.git
+cd glyph
+npm install
+npm run build
+npm link        # makes `glyph` available globally
+```
 
-1. Create `tools/<name>.ts` exporting an `OpenAI.ChatCompletionFunctionTool` schema and the
-   implementing async function.
-2. Add the schema to `tools_list` in [tools/index.ts](tools/index.ts).
-3. Add a `case` for the tool name in `getActualTool` in [tools/util.ts](tools/util.ts).
+### Requirements
+- **Node.js 18+** (for built-in fetch, ESM support)
+- A terminal with TTY support (for the interactive TUI)
 
-## Changing the model
+## Configuration
 
-Edit `model_string` in [provider/model_selector.ts](provider/model_selector.ts) to any model id
-your gateway serves. Note that tool calling only works with models that support it.
+Run the setup wizard:
+```bash
+glyph setup
+```
 
-## Current limitations
+It will ask:
+1. **Provider** — Anthropic, OpenAI, Google, or OpenRouter
+2. **Model** — Pick from the provider's model list
+3. **API Key** — Paste your key (hidden input)
 
-- The user prompt is hardcoded in `run_loop()` — `readline-sync` is imported but not yet used for
-  interactive input.
-- Exactly one round of tool calls is handled; there is no loop back for chained tool use.
-- Tool arguments are passed positionally as `args.city`, so every tool currently has to take a
-  single `city`-shaped argument.
-- `zod` is a dependency but tool arguments are not yet validated with it.
+Config is saved to:
+- **Windows:** `%APPDATA%\.glyph\config.json`
+- **macOS/Linux:** `~/.config/glyph/config.json` (or `~/.glyph/config.json`)
+
+The file is created with **owner-only permissions (600)**.
+
+### Non-interactive setup (CI/scripts)
+```bash
+# Not yet implemented — run `glyph setup` interactively
+```
+
+## Commands
+
+| Command | Description |
+|---------|-------------|
+| `glyph` | Start the interactive TUI (default) |
+| `glyph setup` | Interactive configuration wizard |
+| `glyph config show` | Display current config (key masked) |
+| `glyph config set-key` | Update just the API key |
+| `glyph chat "prompt"` | One-shot query, prints response and exits |
+| `glyph version` | Show version number |
+| `glyph --help` | Show all commands |
+| `glyph -d setup` | Enable debug logging |
+
+### Examples
+
+```bash
+# Interactive coding session
+glyph
+
+# Quick question without TUI
+glyph chat "how do I center a div in CSS?"
+
+# Override model for one query
+glyph chat "write a quicksort in Python" --model gpt-4o --provider openai
+
+# View config
+glyph config show
+
+# Rotate API key
+glyph config set-key
+```
+
+## TUI Controls
+
+| Key | Action |
+|-----|--------|
+| `↑` / `↓` | Scroll history by 1 message |
+| `PgUp` / `PgDn` | Scroll by page |
+| `Home` / `End` | Jump to top/bottom |
+| `Esc` | Interrupt current agent turn |
+| `Ctrl+C` | Interrupt / quit (when idle) |
+| `/exit` | Quit the app |
+
+**Auto-scroll:** New messages auto-scroll to bottom. Scroll up to pin and read history — scroll to bottom to resume auto-scroll.
+
+## Supported Providers
+
+| Provider | Models | API Key Env Var |
+|----------|--------|-----------------|
+| **OpenAI** | GPT-4o, 4o-mini, 4-turbo, 3.5-turbo | `OPENAI_API_KEY` |
+| **Google Gemini** | 1.5 Pro, 1.5 Flash | `GEMINI_API_KEY` |
+| **OpenRouter** | Auto, Claude via OR, GPT via OR | `OPENROUTER_API_KEY` |
+
+Get keys from:
+- Anthropic: <https://console.anthropic.com/>
+- OpenAI: <https://platform.openai.com/api-keys>
+- Google: <https://aistudio.google.com/apikey>
+- OpenRouter: <https://openrouter.ai/keys>
+
+## Tools
+
+Tools let the agent take actions. Currently built-in:
+
+| Tool | Description |
+|------|-------------|
+| `weather` | Live weather lookup via OpenWeatherMap |
+
+More tools coming (file read/write, shell, web search, etc.).
+
+## Project Structure
+
+```
+glyph/
+├── package.json
+├── tsconfig.json
+├── dist/                    # Built output (gitignored)
+├── commands/                # CLI commands (Commander)
+│   ├── index.ts            # Entry point, command registry
+│   ├── setup.ts            # Interactive setup wizard
+│   ├── config.ts           # config show / set-key
+│   ├── chat.ts             # One-shot chat command
+│   ├── verify.ts           # API key verification
+│   ├── config/             # Config file layer
+│   │   ├── path.ts         # Cross-platform config paths
+│   │   ├── schema.ts       # Zod schema + types
+│   │   ├── read.ts         # Load & validate config
+│   │   └── write.ts        # Atomic write (tmp→rename, chmod 600)
+│   └── catalogue/
+│       └── provider.ts     # Provider catalog (models, endpoints)
+├── provider/               # LLM provider runtime
+│   ├── index.ts            # Lazy OpenAI client from config
+│   ├── model_selector.ts   # Model resolution (async + sync)
+│   └── context.ts          # Conversation context/history
+├── core/
+│   ├── agent.ts            # Agent loop (streaming, tools)
+│   └── events.ts           # Event types
+├── tools/                  # Tool definitions
+│   ├── index.ts            # Registry
+│   ├── types.ts            # Tool types
+│   └── weather.ts          # Weather tool
+├── ui/                     # Ink TUI
+│   ├── App.tsx             # Root component
+│   ├── useAgent.ts         # Agent ↔ React bridge
+│   ├── theme.ts            # Color palette
+│   ├── format.ts           # Text formatting helpers
+│   ├── types.ts            # UI types
+│   └── components/         # React components (Header, History, Input, etc.)
+└── simple-cli/             # Legacy CLI (being phased out)
+```
+
+## Development
+
+```bash
+# Install deps
+npm install
+
+# Dev mode (runs with Bun, hot reload)
+npm run dev
+
+# Build for distribution
+npm run build
+
+# Run built version
+node dist/index.js
+
+# Type check
+npx tsc --noEmit
+```
+
+### Adding a Tool
+
+1. Create `tools/mytool.ts`:
+```ts
+import type { Tool } from "./types";
+
+export const myTool: Tool = {
+  name: "my_tool",
+  description: "Does something useful",
+  needsPermission: false,
+  schema: { /* Zod schema */ },
+  async run(args, signal) {
+    // implementation
+    return { result: "ok" };
+  },
+};
+```
+
+2. Register in `tools/index.ts`:
+```ts
+export const registry = { ..., my_tool: myTool };
+export const toolDefinitions = [..., myTool.schema];
+```
+
+### Adding a Provider
+
+Edit `commands/catalogue/provider.ts`:
+```ts
+export const PROVIDERS = {
+  ...existing,
+  myprovider: {
+    label: "My Provider",
+    envVar: "MYPROVIDER_API_KEY",
+    models: ["model-1", "model-2"],
+    baseURL: "https://api.myprovider.com/v1",
+  },
+} as const;
+```
+
+## Security
+
+- **API keys** stored in `config.json` with `chmod 600` (owner read/write only)
+- **Never logged** — keys are masked in all output (`••••••••a1b2`)
+- **No telemetry** — nothing leaves your machine except LLM API calls
+- **Verification** — `glyph setup` tests the key before saving
+
+## Troubleshooting
+
+| Issue | Fix |
+|-------|-----|
+| `Raw mode is not supported` | Run in a real terminal (not VS Code output pane, not CI) |
+| `glyph: command not found` | Reinstall: `npm i -g glyph` or add `~/.npm-global/bin` to PATH |
+| `No configuration found` | Run `glyph setup` first |
+| `Could not verify key` | Check key is valid; try `glyph config set-key` |
+| Permission denied on config | `chmod 600 ~/.config/glyph/config.json` |
+
+## Roadmap
+
+- [ ] File read/write tools
+- [ ] Shell command execution
+- [ ] Web search tool
+- [ ] Multiple config profiles (`glyph setup --profile work`)
+- [ ] OS keychain storage (optional)
+- [ ] Plugin system for custom tools
+- [ ] Session persistence / export
+
+## License
+
+MIT — see [LICENSE](LICENSE) for details.
+
+---
+
+**Built with:** TypeScript, Node.js, Ink, Commander, @clack/prompts, Zod, OpenAI SDK, Opencode
