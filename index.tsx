@@ -8,7 +8,6 @@
 // exitOnCtrlC: off, because App decides what Ctrl+C does
 //   (interrupt the turn if one is running, otherwise quit).
 
-import { render } from "ink";
-import { App } from "./ui/App";
+import { runCli } from "./commands";
 
-render(<App />, { alternateScreen: true, exitOnCtrlC: false });
+runCli(process.argv);

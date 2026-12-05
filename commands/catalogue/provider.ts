@@ -15,7 +15,7 @@ export const PROVIDERS = {
   openrouter: {
     label: "OpenRouter",
     envVar: "OPENROUTER_API_KEY",
-    models: ["openrouter/auto", "anthropic/claude-3.5-sonnet", "openai/gpt-4o"],
+    models: ["openrouter/auto", "nvidia/nemotron-3.5-lightning:free"],
     baseURL: "https://openrouter.ai/api/v1",
   },
 } as const;
